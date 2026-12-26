@@ -1,0 +1,1654 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 zongmoseu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>PinLedger · 管脚核对</title>
+    <style>
+      * {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #182c47;
+  --muted: #66788f;
+  --blue: #1d57bd;
+  --red: #b33d31;
+  --line: #dbe2ec;
+  --bg: #f4f7fb;
+  --mono: Consolas, 'Cascadia Mono', ui-monospace, monospace;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+}
+input,
+button,
+select {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: #82a7e1;
+  background: #f4f8ff;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #7fb4ff;
+  outline-offset: 1px;
+}
+.primary {
+  color: white;
+  background: var(--blue);
+  border-color: transparent;
+}
+.primary:hover {
+  background: #174899;
+}
+.textbtn {
+  border: none;
+  background: none;
+  color: var(--blue);
+  padding: 0;
+  white-space: nowrap;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.wrap {
+  width: min(1260px, 94%);
+  margin: auto;
+}
+.bar,
+.brand,
+.intro,
+.counter,
+.inputs,
+.heading,
+.foot,
+.check,
+.issue-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar {
+  min-height: 73px;
+}
+.brand {
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: -0.7px;
+}
+.fill {
+  flex: 1;
+}
+.subtitle {
+  color: var(--muted);
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  margin-left: 7px;
+}
+.intro,
+.foot {
+  justify-content: space-between;
+}
+.intro {
+  margin: 24px 0 18px;
+}
+.intro > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 27px;
+  letter-spacing: -0.5px;
+}
+h2 {
+  font-size: 16px;
+}
+.eyebrow {
+  font: 600 12px/1.7 var(--mono);
+  letter-spacing: 1.4px;
+  color: var(--blue);
+}
+.counter {
+  gap: 27px;
+}
+.counter div {
+  font-size: 13px;
+  color: var(--muted);
+}
+.counter b {
+  display: block;
+  font: 600 23px/1.5 var(--mono);
+  color: var(--ink);
+}
+.counter .bad b,
+.bad {
+  color: var(--red);
+}
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 155px 1fr auto 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.inputs button,
+.topfield {
+  min-width: 0;
+  text-align: left;
+  padding: 11px 15px;
+  border-radius: 10px;
+}
+.inputs button span,
+.inputs button b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inputs button span,
+.topfield {
+  color: var(--muted);
+  font-size: 12px;
+}
+.inputs button b {
+  font: 600 14px/1.65 var(--mono);
+  color: var(--blue);
+}
+.topfield {
+  background: white;
+  border: 1px solid var(--line);
+  display: block;
+}
+.topfield input {
+  width: 100%;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  font: 14px/1.65 var(--mono);
+  display: block;
+  margin: 0;
+}
+.check {
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 13px;
+}
+.check input {
+  accent-color: var(--blue);
+  width: 15px;
+  height: 15px;
+}
+.panes {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 16px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: 0 3px 5px #26487904;
+}
+.heading {
+  height: 57px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.heading span,
+.foot,
+footer {
+  font-size: 12px;
+  color: var(--muted);
+}
+.heading button,
+.heading select,
+.heading input {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.editor,
+#issues {
+  height: 379px;
+  overflow: auto;
+}
+.editor {
+  display: flex;
+  background: #13253e;
+  color: #ecf4ff;
+  overflow: hidden;
+}
+.editor.over {
+  outline: 4px dashed #87b2fd;
+  outline-offset: -5px;
+}
+#gutter,
+#code {
+  font: 13px/23px var(--mono);
+  margin: 0;
+  padding: 13px 0;
+  white-space: pre;
+  tab-size: 2;
+}
+#gutter {
+  width: 50px;
+  flex-shrink: 0;
+  color: #869fc0;
+  text-align: right;
+  overflow: hidden;
+  padding-bottom: 50px;
+  background: #192f4b;
+}
+#gutter div {
+  height: 23px;
+  padding-right: 12px;
+}
+#gutter .mark {
+  border-left: 3px solid #fb9378;
+  color: #ffb39d;
+  background: #453440;
+}
+#gutter .warn {
+  border-left: 3px solid #ffcc61;
+  color: #ffcc61;
+}
+#code {
+  outline: none;
+  border: 0;
+  background: none;
+  flex: 1;
+  min-width: 0;
+  padding-left: 15px;
+  padding-right: 14px;
+  color: inherit;
+  resize: none;
+  caret-color: #93f5e0;
+  scrollbar-color: #526882 #162b45;
+}
+#code::selection {
+  background: #3863a1;
+}
+.foot {
+  height: 42px;
+  padding: 10px 17px;
+  gap: 7px;
+  border-top: 1px solid var(--line);
+  background: #fbfcfe;
+}
+#issues {
+  padding: 5px 10px;
+}
+.issue {
+  border: 1px solid transparent;
+  border-bottom-color: #e8edf5;
+  width: 100%;
+  padding: 12px 10px;
+  display: block;
+  border-radius: 7px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.issue-top {
+  gap: 9px;
+}
+.issue-top b {
+  font: 600 14px var(--mono);
+}
+.issue-top small {
+  margin-left: auto;
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.issue p {
+  color: #4b617c;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.flag {
+  padding: 3px 7px;
+  font: 600 11px/1.4 var(--mono);
+  background: #fff1e0;
+  border-radius: 5px;
+  color: #8c501a;
+}
+.flag.error {
+  color: var(--red);
+  background: #ffece8;
+}
+.flag.unsupported {
+  color: #5e49a3;
+  background: #f0eaff;
+}
+.issue.current {
+  border-color: #a3bfea;
+  background: #eef5ff;
+}
+.empty {
+  padding: 26px 15px;
+  color: #4f6b8a;
+}
+.empty.good {
+  color: #116850;
+}
+#banner {
+  background: #fff1ec;
+  color: #9a331f;
+  padding: 11px 15px;
+  margin: 0 0 14px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.ledger {
+  margin-top: 16px;
+}
+.tablewrap {
+  overflow: auto;
+  max-height: 440px;
+}
+table {
+  border-spacing: 0;
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  font: 13px/1.45 var(--mono);
+}
+th,
+td {
+  padding: 10px 13px;
+  border-bottom: 1px solid #e8eef5;
+}
+th {
+  font:
+    500 12px/1.5 'Microsoft YaHei',
+    sans-serif;
+  position: sticky;
+  top: 0;
+  background: #f5f8fc;
+  color: var(--muted);
+  z-index: 1;
+}
+th:first-child,
+td:first-child {
+  padding-left: 20px;
+}
+.mismatch {
+  background: #fff3ed;
+  color: var(--red);
+  font-weight: bold;
+}
+td.issue-name {
+  box-shadow: inset 3px 0 #f19072;
+}
+tbody tr:hover {
+  background: #f6faff;
+}
+footer {
+  margin: 17px 0 25px;
+}
+dialog {
+  border: 0;
+  padding: 24px;
+  border-radius: 14px;
+  color: var(--ink);
+  max-width: min(720px, 94%);
+  line-height: 1.85;
+}
+dialog form {
+  float: right;
+}
+dialog::backdrop {
+  background: #15284470;
+}
+pre {
+  overflow: auto;
+  max-height: 47vh;
+  background: #edf3fa;
+  font: 13px/1.6 var(--mono);
+  padding: 14px;
+  border-radius: 10px;
+}
+dialog p {
+  margin: 13px 0;
+}
+@media (max-width: 1040px) {
+  .panes {
+    grid-template-columns: 1fr;
+  }
+  .inputs {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .topfield {
+    grid-row: 2;
+  }
+  .inputs .check {
+    grid-row: 2;
+  }
+  .subtitle {
+    display: none;
+  }
+  .counter {
+    gap: 17px;
+  }
+  #issues {
+    height: auto;
+    max-height: 330px;
+  }
+}
+@media (max-width: 660px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 0;
+  }
+  .bar button,
+  .bar select {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  .intro {
+    align-items: flex-start;
+    flex-direction: column;
+    margin: 15px 0 11px;
+    gap: 8px;
+  }
+  .counter {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .counter div {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .counter b {
+    font-size: 16px;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  .inputs {
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .inputs button,
+  .topfield {
+    padding: 9px;
+  }
+  .inputs button span,
+  .topfield {
+    font-size: 10px;
+  }
+  .inputs button b,
+  .topfield input,
+  .check {
+    font-size: 11px;
+  }
+  .heading {
+    padding: 11px 12px;
+    gap: 6px;
+    min-height: 48px;
+    height: auto;
+    flex-wrap: wrap;
+  }
+  h2 {
+    font-size: 15px;
+  }
+  .heading button,
+  .heading select,
+  .heading input {
+    font-size: 12px;
+  }
+  .heading input[type='search'] {
+    max-width: 160px;
+  }
+  .foot {
+    padding: 8px 12px;
+    font-size: 11px;
+  }
+  .editor {
+    height: 300px;
+  }
+  #gutter,
+  #code {
+    font-size: 12px;
+  }
+  #gutter {
+    width: 39px;
+  }
+  #code {
+    padding-left: 10px;
+  }
+  .issue-top b {
+    font-size: 12px;
+  }
+  .issue p {
+    font-size: 12px;
+  }
+  #issues {
+    max-height: 300px;
+  }
+  .panes {
+    gap: 12px;
+  }
+  .issue {
+    padding: 10px 8px;
+  }
+  .ledger {
+    margin-top: 12px;
+  }
+  .topfield {
+    grid-column: 1/3;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#2058bd" />
+            <path
+              d="M10 9h16v18H10zM6 12h4m-4 6h4m-4 6h4m16-12h4m-4 6h4m-4 6h4"
+              stroke="white"
+              stroke-width="2"
+              fill="none"
+            />
+            <circle cx="15" cy="14" r="2" fill="#fff" />
+          </svg>
+          PinLedger
+        </div>
+        <span class="subtitle">上板前管脚核对</span>
+        <div class="fill"></div>
+        <button id="how">使用说明</button>
+        <select id="demo" aria-label="载入示例">
+          <option value="">载入示例</option>
+          <option value="broken">含错示例</option>
+          <option value="known">参考示例</option>
+        </select>
+        <button id="export" class="primary">导出核对表 ↓</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <div class="eyebrow" id="part"></div>
+          <h1 id="title">检查顶层端口</h1>
+        </div>
+        <div class="counter" id="counter"></div>
+      </section>
+      <div class="inputs">
+        <button id="netFile"><span>01　顶层端口 ↑</span><b id="netName"></b></button>
+        <label class="topfield"
+          >顶层名称<input id="top" placeholder="自动识别" spellcheck="false"
+        /></label>
+        <button id="boardFile"><span>02　板卡参考 ↑</span><b id="boardName"></b></button>
+        <label class="check"><input type="checkbox" id="useBoard" checked />对照板卡</label>
+        <button id="xdcFile"><span>03　约束文件 ↑</span><b id="xdcName"></b></button>
+        <input type="file" id="net" accept=".json,.csv" hidden />
+        <input type="file" id="board" accept=".json,.csv" hidden /><input
+          id="xdc"
+          type="file"
+          accept=".xdc,.txt"
+          hidden
+        />
+      </div>
+      <div id="banner" role="alert" hidden></div>
+      <div class="panes">
+        <section class="card">
+          <div class="heading">
+            <h2>约束编辑</h2>
+            <span id="position">XDC</span>
+            <div class="fill"></div>
+            <button id="save">保存当前文本 ↓</button>
+          </div>
+          <div class="editor" id="drop">
+            <div id="gutter" aria-hidden="true"></div>
+            <textarea
+              id="code"
+              aria-label="编辑 XDC 文件"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+              wrap="off"
+            ></textarea>
+          </div>
+          <div class="foot">
+            <span id="coverage"></span><button id="outside" class="textbtn">查看范围</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="heading">
+            <h2>检查结果</h2>
+            <div class="fill"></div>
+            <select id="kind" aria-label="筛选检查结果">
+              <option value="all">全部问题</option>
+              <option value="error">错误</option>
+              <option value="warning">提醒</option>
+              <option value="unsupported">未解析</option>
+            </select>
+          </div>
+          <div id="issues"></div>
+          <div class="foot">
+            <span id="draftHint">请独立确认原理图</span
+            ><button id="draft" class="textbtn">预览参考约束 →</button>
+          </div>
+        </section>
+      </div>
+      <section class="card ledger">
+        <div class="heading">
+          <h2>逐位对照</h2>
+          <span id="showing"></span>
+          <div class="fill"></div>
+          <label class="check"><input type="checkbox" id="problems" />只看问题</label
+          ><input
+            type="search"
+            id="search"
+            placeholder="端口、标签、管脚、Bank"
+            aria-label="搜索端口或管脚"
+          />
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>端口</th>
+                <th>功能</th>
+                <th>方向</th>
+                <th>管脚</th>
+                <th>参考管脚</th>
+                <th>Bank</th>
+                <th>电平标准</th>
+                <th>参考标准</th>
+                <th>时钟周期</th>
+                <th>定位</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        本地静态检查 · 不执行 Tcl，不连接硬件。参考表只描述选定的端口，不能替代原理图和 Vivado DRC。
+      </footer>
+    </main>
+    <dialog id="help">
+      <form method="dialog"><button>关闭</button></form>
+      <h2>开始一轮核对</h2>
+      <ol>
+        <li>
+          载入 Yosys 的 write_json 输出，或用源码包内 <code>tools/export.tcl</code> 从 Vivado
+          导出端口 CSV。多模块时填入顶层名。
+        </li>
+        <li>
+          载入自己复核过的 pinledger/1 板卡 JSON，或另一份已实现设计的完整管脚
+          CSV。取消「对照板卡」只做结构检查，此时不能发现没有冲突的管脚互换。
+        </li>
+        <li>
+          粘贴或拖入
+          XDC，点问题跳转行号。改动仅在本页保留，关页前请保存。参考片段只生成管脚、电平标准及主时钟，需人工合并。
+        </li>
+      </ol>
+      <pre>
+source tools/export.tcl
+pinledger_export my-ports.csv
+pinledger_export known-board.csv full</pre
+      >
+      <p>
+        支持常用 set_property、-dict、create_clock 及字面量
+        get_ports。未支持语句会单独列出。静态匹配通过不代表板卡连接或电气设置一定正确。
+      </p>
+    </dialog>
+    <dialog id="preview">
+      <form method="dialog"><button>关闭</button></form>
+      <h2>参考约束片段</h2>
+      <p>
+        仅从已载入的板卡参考表重建，未包含项目设置、内部时钟和时序例外。必须独立确认参考表、顶层和板型，再手动合并。
+      </p>
+      <pre id="draftText"></pre>
+      <button id="getDraft" class="primary">下载参考片段 ↓</button>
+    </dialog>
+    <dialog id="scope">
+      <form method="dialog"><button>关闭</button></form>
+      <h2>本次检查范围</h2>
+      <div id="scopeList"></div>
+    </dialog>
+    <script type="application/json" id="fixtures">
+      {"net":{"creator":"Yosys 0.66+115 (git sha1 5d7486115, Release, Clang /usr/bin/clang++ 18.1.8)","modules":{"pin_demo":{"attributes":{"top":"00000000000000000000000000000001","src":"examples/demo.v:4.1-15.10"},"ports":{"clk":{"direction":"input","bits":[2]},"rx":{"direction":"input","bits":[3]},"sw":{"direction":"input","bits":[4,5,6,7]},"key_n":{"direction":"input","bits":[8,9,10,11]},"tx":{"direction":"output","bits":[12]},"led":{"direction":"output","bits":[13,14,15,16]}},"cells":{"$not$examples/demo.v:12$2":{"hide_name":1,"type":"$not","parameters":{"A_SIGNED":"00000000000000000000000000000000","A_WIDTH":"00000000000000000000000000000100","Y_WIDTH":"00000000000000000000000000000100"},"attributes":{"src":"examples/demo.v:12.26-12.38"},"port_directions":{"A":"input","Y":"output"},"connections":{"A":[17,18,19,20],"Y":[21,22,23,24]}},"$procdff$10":{"hide_name":1,"type":"$dff","parameters":{"CLK_POLARITY":"1","WIDTH":"00000000000000000000000000000100"},"attributes":{"src":"examples/demo.v:9.3-14.6"},"port_directions":{"CLK":"input","D":"input","Q":"output"},"connections":{"CLK":[2],"D":[25,26,27,28],"Q":[13,14,15,16]}},"$procdff$11":{"hide_name":1,"type":"$dff","parameters":{"CLK_POLARITY":"1","WIDTH":"00000000000000000000000000001001"},"attributes":{"src":"examples/demo.v:9.3-14.6"},"port_directions":{"CLK":"input","D":"input","Q":"output"},"connections":{"CLK":[2],"D":[29,30,31,32,33,34,35,36,37],"Q":[17,18,19,20,38,39,40,41,42]}},"$procdff$8":{"hide_name":1,"type":"$dff","parameters":{"CLK_POLARITY":"1","WIDTH":"00000000000000000000000000001001"},"attributes":{"src":"examples/demo.v:9.3-14.6"},"port_directions":{"CLK":"input","D":"input","Q":"output"},"connections":{"CLK":[2],"D":[8,9,10,11,4,5,6,7,3],"Q":[29,30,31,32,33,34,35,36,37]}},"$procdff$9":{"hide_name":1,"type":"$dff","parameters":{"CLK_POLARITY":"1","WIDTH":"00000000000000000000000000000001"},"attributes":{"src":"examples/demo.v:9.3-14.6"},"port_directions":{"CLK":"input","D":"input","Q":"output"},"connections":{"CLK":[2],"D":[42],"Q":[12]}},"$xor$examples/demo.v:12$3":{"hide_name":1,"type":"$xor","parameters":{"A_SIGNED":"00000000000000000000000000000000","A_WIDTH":"00000000000000000000000000000100","B_SIGNED":"00000000000000000000000000000000","B_WIDTH":"00000000000000000000000000000100","Y_WIDTH":"00000000000000000000000000000100"},"attributes":{"src":"examples/demo.v:12.12-12.38"},"port_directions":{"A":"input","B":"input","Y":"output"},"connections":{"A":[38,39,40,41],"B":[21,22,23,24],"Y":[25,26,27,28]}}},"netnames":{"$0\\led[3:0]":{"hide_name":1,"bits":[25,26,27,28],"attributes":{"src":"examples/demo.v:9.3-14.6"}},"$not$examples/demo.v:12$2_Y":{"hide_name":1,"bits":[21,22,23,24],"attributes":{"src":"examples/demo.v:12.26-12.38"}},"clk":{"hide_name":0,"bits":[2],"attributes":{"src":"examples/demo.v:4.28-4.31"}},"first":{"hide_name":0,"bits":[29,30,31,32,33,34,35,36,37],"attributes":{"ASYNC_REG":"TRUE","init":"000000000","src":"examples/demo.v:8.36-8.41"}},"key_n":{"hide_name":0,"bits":[8,9,10,11],"attributes":{"src":"examples/demo.v:5.38-5.43"}},"led":{"hide_name":0,"bits":[13,14,15,16],"attributes":{"init":"0000","src":"examples/demo.v:7.34-7.37"}},"rx":{"hide_name":0,"bits":[3],"attributes":{"src":"examples/demo.v:4.33-4.35"}},"second":{"hide_name":0,"bits":[17,18,19,20,38,39,40,41,42],"attributes":{"ASYNC_REG":"TRUE","init":"000000000","src":"examples/demo.v:8.45-8.51"}},"sw":{"hide_name":0,"bits":[4,5,6,7],"attributes":{"src":"examples/demo.v:5.34-5.36"}},"tx":{"hide_name":0,"bits":[12],"attributes":{"init":"1","src":"examples/demo.v:6.28-6.30"}}}}}},"board":{"format":"pinledger/1","name":"HX7A75T · 15-port reference","part":"xc7a75tfgg484-2","ports":[{"name":"clk","dir":"input","pin":"Y18","io":"LVCMOS33","label":"50 MHz","period_ns":20,"bank":14},{"name":"rx","dir":"input","pin":"W20","io":"LVCMOS33","label":"UART RX","bank":14},{"name":"tx","dir":"output","pin":"W19","io":"LVCMOS33","label":"UART TX","bank":14},{"name":"sw[0]","dir":"input","pin":"N14","io":"LVCMOS33","label":"SW1","bank":14},{"name":"sw[1]","dir":"input","pin":"P16","io":"LVCMOS33","label":"SW2","bank":14},{"name":"sw[2]","dir":"input","pin":"R17","io":"LVCMOS33","label":"SW3","bank":14},{"name":"sw[3]","dir":"input","pin":"N15","io":"LVCMOS33","label":"SW4","bank":14},{"name":"key_n[0]","dir":"input","pin":"E3","io":"LVCMOS15","label":"KEY1","bank":35},{"name":"key_n[1]","dir":"input","pin":"G4","io":"LVCMOS15","label":"KEY2","bank":35},{"name":"key_n[2]","dir":"input","pin":"P19","io":"LVCMOS33","label":"KEY3","bank":14},{"name":"key_n[3]","dir":"input","pin":"R19","io":"LVCMOS33","label":"KEY4","bank":14},{"name":"led[0]","dir":"output","pin":"AA6","io":"LVCMOS33","label":"LED1","bank":34},{"name":"led[1]","dir":"output","pin":"V7","io":"LVCMOS33","label":"LED2","bank":34},{"name":"led[2]","dir":"output","pin":"W7","io":"LVCMOS33","label":"LED3","bank":34},{"name":"led[3]","dir":"output","pin":"AB7","io":"LVCMOS33","label":"LED4","bank":34}]},"known":"# HX7A75T laboratory reference. Pin assignments and primary clock only.\nset_property -dict {PACKAGE_PIN Y18 IOSTANDARD LVCMOS33} [get_ports {clk}]\nset_property -dict {PACKAGE_PIN W20 IOSTANDARD LVCMOS33} [get_ports {rx}]\nset_property -dict {PACKAGE_PIN W19 IOSTANDARD LVCMOS33} [get_ports {tx}]\nset_property -dict {PACKAGE_PIN N14 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]\nset_property -dict {PACKAGE_PIN P16 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]\nset_property -dict {PACKAGE_PIN R17 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]\nset_property -dict {PACKAGE_PIN N15 IOSTANDARD LVCMOS33} [get_ports {sw[3]}]\nset_property -dict {PACKAGE_PIN E3 IOSTANDARD LVCMOS15} [get_ports {key_n[0]}]\nset_property -dict {PACKAGE_PIN G4 IOSTANDARD LVCMOS15} [get_ports {key_n[1]}]\nset_property -dict {PACKAGE_PIN P19 IOSTANDARD LVCMOS33} [get_ports {key_n[2]}]\nset_property -dict {PACKAGE_PIN R19 IOSTANDARD LVCMOS33} [get_ports {key_n[3]}]\nset_property -dict {PACKAGE_PIN AA6 IOSTANDARD LVCMOS33} [get_ports {led[0]}]\nset_property -dict {PACKAGE_PIN V7 IOSTANDARD LVCMOS33} [get_ports {led[1]}]\nset_property -dict {PACKAGE_PIN W7 IOSTANDARD LVCMOS33} [get_ports {led[2]}]\nset_property -dict {PACKAGE_PIN AB7 IOSTANDARD LVCMOS33} [get_ports {led[3]}]\ncreate_clock -period 20.000 -name clk [get_ports clk]\n","broken":"# Exercise only. Never implement this file.\nset_property -dict {PACKAGE_PIN Y18 IOSTANDARD LVCMOS33} [get_ports clk]\nset_property -dict {PACKAGE_PIN W19 IOSTANDARD LVCMOS33} [get_ports rx]\nset_property -dict {PACKAGE_PIN W20 IOSTANDARD LVCMOS33} [get_ports tx]\nset_property PACKAGE_PIN N14 [get_ports {sw[0]}]\nset_property PACKAGE_PIN N14 [get_ports {sw[1]}]\nset_property PACKAGE_PIN R17 [get_ports {sw[2]}]\nset_property PACKAGE_PIN N15 [get_ports {sw[3]}]\nset_property IOSTANDARD LVCMOS33 [get_ports {sw[*]}]\nset_property -dict {PACKAGE_PIN E3 IOSTANDARD LVCMOS33} [get_ports {key_n[0]}]\nset_property -dict {PACKAGE_PIN G4 IOSTANDARD LVCMOS15} [get_ports {key_n[1]}]\nset_property -dict {PACKAGE_PIN P19 IOSTANDARD LVCMOS33} [get_ports {key_n[2]}]\nset_property -dict {PACKAGE_PIN R19 IOSTANDARD LVCMOS33} [get_ports {key_n[3]}]\nset_property -dict {PACKAGE_PIN AA6 IOSTANDARD LVCMOS33} [get_ports {led[0]}]\nset_property -dict {PACKAGE_PIN V7 IOSTANDARD LVCMOS33} [get_ports {led[1]}]\nset_property -dict {PACKAGE_PIN W7 IOSTANDARD LVCMOS33} [get_ports {led[2]}]\nset_property -dict {PACKAGE_PIN AB7 IOSTANDARD LVCMOS33} [get_ports {led[4]}]\ncreate_clock -period 10 -name clk [get_ports clk]\n"}
+    </script>
+    <script>
+      // SPDX-License-Identifier: MIT
+// Conservative, static XDC subset. Unrecognized statements are never executed.
+'use strict'
+const PinLedger = (() => {
+  const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
+  const PORT = /^[A-Za-z_][A-Za-z0-9_]*(?:\[-?\d+\])?$/
+  const PIN = /^[A-Z]{1,4}[1-9][0-9]{0,3}$/
+  const IO = /^[A-Z][A-Z0-9_]{0,47}$/
+  const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
+  const positive = (x) =>
+    typeof x === 'number' && Number.isFinite(x) && x >= 0.000001 && x <= 1000000000
+  const check = (ok, message) => {
+    if (!ok) throw Error(message)
+  }
+  const allowedDir = ['input', 'output', 'inout']
+
+  function fromText(text) {
+    const input = text.replace(/^\uFEFF/, '').trim()
+    return input.startsWith('{') ? JSON.parse(input) : input
+  }
+  function readCSV(text, full = false) {
+    const [header, ...raw] = text
+      .trim()
+      .replace(/^\uFEFF/, '')
+      .split(/\r?\n/)
+    const detailed = header === 'port,dir,pin,io,period_ns,bank'
+    check(
+      detailed || (!full && header === 'port,dir'),
+      '使用 tools/export.tcl 导出的端口表，或传入 JSON。',
+    )
+    check(raw.length > 0 && raw.length <= 4096, 'CSV 需要 1–4096 个端口。')
+    const seen = new Set()
+    return raw.map((line, i) => {
+      const a = line.split(',')
+      const [name, d, pin, io, period, bank] = a
+      const dir = { IN: 'input', OUT: 'output', INOUT: 'inout' }[d]
+      check(
+        a.length === (detailed ? 6 : 2) &&
+          PORT.test(name) &&
+          allowedDir.includes(dir) &&
+          !seen.has(name),
+        'CSV 第 ' + (i + 2) + ' 行端口或方向无效。',
+      )
+      seen.add(name)
+      if (full) {
+        const entry = { name, dir, pin, io }
+        if (period !== '') {
+          check(/^\d+(?:\.\d+)?$/.test(period), '周期必须为正十进制数。')
+          entry.period_ns = Number(period)
+        }
+        if (bank !== '') {
+          check(/^\d+$/.test(bank), '无效的 Bank 编号。')
+          entry.bank = Number(bank)
+        }
+        return entry
+      }
+      const index = name.match(/\[(-?\d+)\]$/)
+      return { name, dir, base: name.split('[')[0], index: index ? Number(index[1]) : null }
+    })
+  }
+  function parseNet(json, top = '') {
+    if (typeof json === 'string') return { top: top || 'Vivado CSV', rows: readCSV(json) }
+
+    const modules = json?.modules
+    check(object(modules), '需要 Yosys write_json 输出，缺少 modules。')
+    const names = Object.keys(modules)
+    if (!top) {
+      const flagged = names.filter((n) => /^(?:0*1)$/.test(String(modules[n]?.attributes?.top)))
+      top = flagged.length === 1 ? flagged[0] : names.length === 1 ? names[0] : ''
+    }
+    check(NAME.test(top) && Object.hasOwn(modules, top), '无法唯一识别顶层。请填写顶层名。')
+    const ports = modules[top]?.ports
+    check(object(ports), '找不到顶层端口。')
+    const rows = []
+    for (const [base, p] of Object.entries(ports)) {
+      check(NAME.test(base) && base.length <= 100, '不支持复杂端口名 ' + base)
+      check(
+        object(p) && Array.isArray(p.bits) && p.bits.length && allowedDir.includes(p.direction),
+        '端口格式错误 ' + base,
+      )
+      const offset = p.offset ?? 0,
+        upto = p.upto ?? 0
+      check(
+        Number.isSafeInteger(offset) && Math.abs(offset) < 1000000 && (upto === 0 || upto === 1),
+        '位序无效 ' + base,
+      )
+      const n = p.bits.length
+      check(rows.length + n <= 4096, '最多支持 4096 个顶层端口位。')
+      for (let i = 0; i < n; i++) {
+        const vector = n > 1 || offset !== 0 || upto === 1
+        const index = offset + (upto ? n - 1 - i : i)
+        const name = base + (vector ? '[' + index + ']' : '')
+        rows.push({ name, dir: p.direction, base, index: vector ? index : null })
+      }
+    }
+    check(rows.length > 0, '顶层端口为空。')
+    return { top, rows }
+  }
+
+  function parseBoard(data) {
+    if (data == null) return null
+    if (typeof data === 'string')
+      data = {
+        name: 'Vivado CSV',
+        part: 'unspecified',
+        format: 'pinledger/1',
+        ports: readCSV(data, true),
+      }
+    check(
+      object(data) &&
+        data.format === 'pinledger/1' &&
+        Array.isArray(data.ports) &&
+        data.ports.length > 0 &&
+        data.ports.length <= 4096,
+      '需要 pinledger/1 格式的板卡参考表。',
+    )
+    check(
+      typeof data.name === 'string' &&
+        data.name.trim() &&
+        typeof data.part === 'string' &&
+        /^[A-Za-z0-9_-]+$/.test(data.part),
+      '参考表缺少名称或芯片型号。',
+    )
+    const byPort = new Map(),
+      byPin = new Map()
+    for (const p of data.ports) {
+      check(
+        object(p) && typeof p.name === 'string' && PORT.test(p.name) && allowedDir.includes(p.dir),
+        '参考表端口或方向无效。',
+      )
+      const where = '参考表中的 ' + p.name
+      check(
+        typeof p.pin === 'string' &&
+          PIN.test(p.pin) &&
+          typeof p.io === 'string' &&
+          IO.test(p.io) &&
+          p.io !== 'DEFAULT',
+        where + ' 的管脚或电平标准无效。',
+      )
+      check(!byPort.has(p.name), where + ' 重复出现。')
+      check(!byPin.has(p.pin), '参考表重复使用封装管脚 ' + p.pin)
+      check(p.label === undefined || typeof p.label === 'string', where + ' 的标签无效。')
+      check(
+        p.bank === undefined || (Number.isInteger(p.bank) && p.bank >= 0 && p.bank < 10000),
+        where + ' 的 Bank 无效。',
+      )
+      check(
+        p.period_ns === undefined || (positive(p.period_ns) && p.dir === 'input'),
+        where + ' 的时钟周期或方向不正确。',
+      )
+      check(
+        Object.keys(p).every((k) =>
+          ['name', 'dir', 'pin', 'io', 'label', 'period_ns', 'bank'].includes(k),
+        ),
+        where + ' 含未支持的属性。',
+      )
+      byPort.set(p.name, p)
+      byPin.set(p.pin, p)
+    }
+    return { name: data.name, part: data.part, byPort, byPin }
+  }
+
+  function statements(text) {
+    check(typeof text === 'string' && text.length <= 2000000, 'XDC 超过 2 MB 或不是文本。')
+    const lines = text
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n?/g, '\n')
+      .split('\n')
+    check(lines.length <= 40000, 'XDC 行数过多。')
+    const statements = []
+    for (let i = 0; i < lines.length; i++) {
+      const line = i + 1
+      let s = lines[i]
+      while (/\\$/.test(s) && i + 1 < lines.length) {
+        s = s.slice(0, -1) + ' ' + lines[++i].trimStart()
+        check(s.length <= 20000, '第 ' + line + ' 行的续行过长。')
+      }
+      s = s.trim()
+      if (!s || s.startsWith('#')) continue
+      s = s.replace(/;\s*(?:#.*)?$/, '').trim()
+      check(s.length <= 20000, '第 ' + line + ' 行过长。')
+      statements.push({ line, end: i + 1, text: s })
+    }
+    return statements
+  }
+
+  function literalTarget(text) {
+    const m = text.match(/^(.*?)\s+\[get_ports\s+(?:\{([^{}]+)\}|([A-Za-z_]\w*))\s*\]$/)
+    if (!m) return null
+    const ports = (m[2] || m[3]).trim().split(/\s+/)
+    if (!ports.every((x) => PORT.test(x) || /^[A-Za-z_][A-Za-z0-9_]*\[\*\]$/.test(x))) return null
+    return { command: m[1].trim(), ports }
+  }
+
+  function parseCommand(s) {
+    if (/[;$"\\]/.test(s)) return null
+    // List out-of-scope statements explicitly. Do not interpret timing exceptions.
+    if (
+      /^set_property\s+(CFGBVS|CONFIG_VOLTAGE|BITSTREAM\.GENERAL\.COMPRESS)\s+[\w.]+\s+\[current_design\]$/.test(
+        s,
+      )
+    )
+      return { outside: '工程级属性' }
+    if (
+      /^(set_false_path|set_clock_groups|create_generated_clock)\s+/.test(s) &&
+      !/set_property|exec\b|create_clock\b/.test(s) &&
+      !/\[(?!get_(?:ports|pins|clocks)\b|\*\]|-?\d+\])/.test(s)
+    )
+      return { outside: '时序例外或衍生时钟' }
+    if (/^create_clock\s+[^[]+\[get_pins\s+[\w/.-]+\]$/.test(s)) return { outside: '内部时钟' }
+    const target = literalTarget(s)
+    if (!target) return null
+    const { command, ports } = target
+    let properties = []
+    const dict = command.match(/^set_property\s+-dict\s+\{([\w\s.]+)\}$/)
+    const simple = command.match(/^set_property\s+(\w+)\s+([\w.]+)$/)
+    if (dict || simple) {
+      const words = dict ? dict[1].trim().split(/\s+/) : simple.slice(1)
+      if (words.length % 2 || !words.length) return null
+      for (let j = 0; j < words.length; j += 2) {
+        const prop = words[j],
+          value = words[j + 1].toUpperCase()
+        if (prop === 'PACKAGE_PIN' && PIN.test(value)) properties.push(['pin', value])
+        else if (prop === 'IOSTANDARD' && IO.test(value) && value !== 'DEFAULT')
+          properties.push(['io', value])
+        else return null
+      }
+    } else if (command.startsWith('create_clock ') || command.startsWith('create_clock\t')) {
+      const a = command.split(/\s+/).slice(1)
+      if (a.length % 2 || ports.length !== 1 || ports[0].includes('*')) return null
+      let period = null,
+        name = null
+      for (let i = 0; i < a.length; i += 2) {
+        if (
+          a[i] === '-period' &&
+          period === null &&
+          /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(a[i + 1]) &&
+          positive(Number(a[i + 1]))
+        )
+          period = Number(a[i + 1])
+        else if (a[i] === '-name' && name === null && NAME.test(a[i + 1])) name = a[i + 1]
+        else return null
+      }
+      if (period == null) return null
+      properties = [
+        ['period_ns', period],
+        ['clock', name || ports[0]],
+      ]
+    } else return null
+    return { properties, ports }
+  }
+
+  function analyze({ net, xdc, board = null, top = '' }) {
+    const design = parseNet(net, top),
+      profile = parseBoard(board),
+      commands = statements(xdc)
+    const issues = [],
+      ignored = [],
+      byName = new Map(),
+      byBus = new Map(),
+      byPin = new Map(),
+      clockNames = new Map()
+    let expanded = 0,
+      parsed = 0
+    const add = (severity, code, line, port, message, related = []) => {
+      check(issues.length < 20000, '诊断数量超过上限，请拆分输入。')
+      issues.push({ severity, code, line, port, message, related })
+    }
+    for (const d of design.rows) {
+      const ref = profile?.byPort.get(d.name)
+      const row = {
+        ...d,
+        pin: null,
+        io: null,
+        period_ns: null,
+        clock: null,
+        lines: {},
+        expected: ref || null,
+      }
+      byName.set(d.name, row)
+      if (d.index !== null) {
+        if (!byBus.has(d.base)) byBus.set(d.base, [])
+        byBus.get(d.base).push(d.name)
+      }
+    }
+    for (const { line, text, end } of commands) {
+      const cmd = parseCommand(text)
+      if (!cmd) {
+        add('unsupported', 'UNSUPPORTED', line, '', '无法静态解析本行，需人工复核。')
+        continue
+      }
+      if (cmd.outside) {
+        ignored.push({ line, end, reason: cmd.outside })
+        continue
+      }
+      parsed++
+      const matched = new Set()
+      for (const expr of cmd.ports) {
+        const many = expr.endsWith('[*]')
+        const names = many ? byBus.get(expr.slice(0, -3)) || [] : byName.has(expr) ? [expr] : []
+        expanded += Math.max(1, names.length) * cmd.properties.length
+        check(expanded <= 150000, '展开后的属性过多。')
+        if (!names.length) {
+          const candidates = byBus.get(expr.split('[')[0])
+          const hint = candidates
+            ? '。可用 ' + candidates.slice(0, 8).join('、') + (candidates.length > 8 ? ' 等' : '')
+            : ''
+          add('error', 'UNKNOWN_PORT', line, expr, '顶层没有此端口' + hint)
+        }
+        for (const name of names) {
+          if (matched.has(name))
+            add('warning', 'REPEATED_TARGET', line, name, '同一命令中重复选择。')
+          matched.add(name)
+        }
+      }
+      if (matched.size > 1 && cmd.properties.some(([k]) => k === 'pin'))
+        add(
+          'error',
+          'MULTI_PIN',
+          line,
+          '',
+          '一个封装管脚被分配给多个端口。',
+          [...matched].slice(0, 10),
+        )
+      for (const name of matched) {
+        const row = byName.get(name)
+        for (const [prop, value] of cmd.properties) {
+          const last = row[prop]
+          if (last !== null) {
+            const same = last === value
+            if (prop !== 'clock')
+              add(
+                same ? 'warning' : 'error',
+                same ? 'DUPLICATE' : 'OVERRIDE',
+                line,
+                name,
+                prop +
+                  ' 在第 ' +
+                  row.lines[prop] +
+                  ' 行已指定为 ' +
+                  last +
+                  (same ? '。' : '，此处改为 ' + value + '。'),
+              )
+            if (prop === 'clock' && !same)
+              add('error', 'CLOCK_RENAME', line, name, '同一端口定义了多个主时钟名称。')
+          }
+          row[prop] = value
+          row.lines[prop] = line
+        }
+      }
+    }
+    let coverage = 0,
+      compatible = Boolean(profile)
+    const rows = [...byName.values()]
+    for (const row of rows) {
+      const { name, pin, io, expected, dir, period_ns: period, lines, clock } = row
+      const error = (code, prop, message, related = []) =>
+        add('error', code, lines[prop] || lines.pin || lines.io || 0, name, message, related)
+      if (!pin) error('NO_PIN', 'pin', '没有 PACKAGE_PIN。')
+      if (!io) error('NO_IO', 'io', '没有 IOSTANDARD。')
+      if (pin && io) coverage++
+      if (pin) {
+        if (!byPin.has(pin)) byPin.set(pin, [])
+        byPin.get(pin).push(name)
+      }
+      if (clock) {
+        if (dir !== 'input') error('CLOCK_DIRECTION', 'period_ns', '主时钟目标不是输入端口。')
+        if (clockNames.has(clock))
+          error(
+            'CLOCK_DUPLICATE',
+            'period_ns',
+            '主时钟名称已用于 ' + clockNames.get(clock) + '。',
+            [clockNames.get(clock)],
+          )
+        clockNames.set(clock, name)
+      }
+      if (profile && !expected) {
+        error('UNMAPPED', 'pin', '参考表中没有对应端口。')
+        compatible = false
+      }
+      if (expected) {
+        if (dir !== expected.dir) {
+          error('DIRECTION', 'pin', '参考方向为 ' + expected.dir + '，当前为 ' + dir + '。')
+          compatible = false
+        }
+        if (pin && pin !== expected.pin) {
+          const occupied = profile.byPin.get(pin)
+          const peer = occupied && byName.get(occupied.name)
+          if (peer && peer.pin === expected.pin)
+            error(
+              'SWAPPED',
+              'pin',
+              '与 ' + peer.name + ' 互换，参考管脚为 ' + expected.pin + '。',
+              [peer.name],
+            )
+          else
+            error(
+              'WRONG_PIN',
+              'pin',
+              '参考管脚为 ' +
+                expected.pin +
+                '，当前为 ' +
+                pin +
+                '。' +
+                (occupied ? '该位置属于 ' + occupied.name + '。' : ''),
+              occupied ? [occupied.name] : [],
+            )
+        }
+        if (io && io !== expected.io)
+          error('IO_MISMATCH', 'io', '参考值为 ' + expected.io + '，当前为 ' + io + '。')
+        if (expected.period_ns != null) {
+          if (period === null)
+            error('NO_CLOCK', 'period_ns', '缺少主时钟，参考周期 ' + expected.period_ns + ' ns。')
+          else if (expected.period_ns !== period)
+            error(
+              'CLOCK_PERIOD',
+              'period_ns',
+              '参考周期为 ' + expected.period_ns + ' ns，当前为 ' + period + ' ns。',
+            )
+        } else if (period !== null)
+          error('UNEXPECTED_CLOCK', 'period_ns', '参考表未将该端口定义为时钟。')
+      }
+    }
+    for (const [pin, names] of byPin) {
+      if (names.length > 1)
+        add(
+          'error',
+          'COLLISION',
+          byName.get(names[1]).lines.pin,
+          names[1],
+          pin + ' 被 ' + names.slice(0, 8).join('、') + ' 共用。',
+          names.slice(0, 100),
+        )
+    }
+    const summary = {
+      ports: rows.length,
+      bound: coverage,
+      statements: commands.length,
+      parsed,
+      ignored: ignored.length,
+      errors: 0,
+      warnings: 0,
+      unsupported: 0,
+    }
+    for (const issue of issues)
+      summary[
+        { error: 'errors', warning: 'warnings', unsupported: 'unsupported' }[issue.severity]
+      ]++
+    const severity = { error: 0, unsupported: 1, warning: 2 }
+    issues.sort(
+      (a, b) =>
+        severity[a.severity] - severity[b.severity] || (a.line || Infinity) - (b.line || Infinity),
+    )
+    const status = summary.unsupported
+      ? 'INCOMPLETE'
+      : summary.errors
+        ? 'FAIL'
+        : summary.warnings
+          ? 'REVIEW'
+          : 'PASS'
+    const pinTable = rows.map((row) => ({
+      ...row,
+      bank: profile?.byPin.get(row.pin)?.bank ?? null,
+    }))
+    return {
+      format: 'pinledger-report/1',
+      top: design.top,
+      reference: profile ? { name: profile.name, part: profile.part } : null,
+      status,
+      summary,
+      issues,
+      ignored,
+      rows: pinTable,
+      canDraft: compatible,
+    }
+  }
+  function draft(report) {
+    check(report.canDraft, '需要已核对所有端口和方向的参考表。')
+    const lines = [
+      '# Reference fragment only. Check against the schematic and merge manually.',
+      '# No project configuration or timing exceptions are generated.',
+    ]
+    for (const { expected: r } of report.rows)
+      lines.push(
+        'set_property -dict {PACKAGE_PIN ' +
+          r.pin +
+          ' IOSTANDARD ' +
+          r.io +
+          '} [get_ports {' +
+          r.name +
+          '}]',
+      )
+    for (const { expected: r } of report.rows)
+      if (r.period_ns != null)
+        lines.push('create_clock -period ' + String(r.period_ns) + ' [get_ports {' + r.name + '}]')
+    return lines.join('\n') + '\n'
+  }
+  function csv(report) {
+    const escape = (value) => {
+      let s = String(value ?? '')
+      if (/^\s*[-+=@]/.test(s)) s = "'" + s
+      return '"' + s.replaceAll('"', '""') + '"'
+    }
+    const data = report.rows.map((r) => [
+      r.name,
+      r.dir,
+      r.pin,
+      r.io,
+      r.period_ns,
+      r.lines.pin,
+      r.lines.io,
+      r.bank,
+      r.expected?.pin,
+      r.expected?.io,
+      r.expected?.period_ns,
+      r.expected?.label,
+    ])
+    return [
+      'port,direction,pin,io,period_ns,pin_line,io_line,bank,ref_pin,ref_io,ref_period_ns,label',
+      ...data.map((row) => row.map(escape).join(',')),
+      '',
+    ].join('\n')
+  }
+  return { fromText, parseNet, parseBoard, statements, parseCommand, analyze, csv, draft }
+})()
+if (typeof module !== 'undefined' && module.exports) module.exports = PinLedger
+
+    </script>
+    <script>
+      'use strict'
+const $ = (id) => document.getElementById(id)
+const el = (tag, text = '', cls = '') => {
+  const n = document.createElement(tag)
+  n.textContent = text
+  n.className = cls
+  return n
+}
+const set = (id, t) => ($(id).textContent = t)
+const demo = JSON.parse($('fixtures').textContent)
+let source,
+  board,
+  report,
+  dirty = false,
+  timer,
+  generation = 0
+const descriptions = {
+  PASS: '已核对全部端口',
+  INCOMPLETE: '存在未解析的约束',
+  FAIL: '发现管脚或时钟问题',
+  REVIEW: '存在需要复核的约束',
+}
+function showError(message) {
+  $('banner').hidden = !message
+  set('banner', message || '')
+}
+function download(name, content) {
+  const a = el('a')
+  a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }))
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+function numbers() {
+  const lines = $('code').value.split('\n').length
+  const marks = new Map()
+  for (const issue of report?.issues || []) {
+    if (issue.line && !marks.has(issue.line))
+      marks.set(issue.line, issue.severity === 'error' ? 'mark' : 'warn')
+  }
+  const fragment = document.createDocumentFragment()
+  for (let i = 1; i <= Math.min(lines, 40000); i++)
+    fragment.append(el('div', i, marks.get(i) || ''))
+  $('gutter').replaceChildren(fragment)
+  $('gutter').scrollTop = $('code').scrollTop
+}
+function locate(line) {
+  if (!line) return
+  const area = $('code'),
+    lines = area.value.split('\n')
+  if (line > lines.length) return
+  const start = lines.slice(0, line - 1).reduce((n, s) => n + s.length + 1, 0)
+  area.focus({ preventScroll: true })
+  area.setSelectionRange(start, start + lines[line - 1].length)
+  area.scrollTop = Math.max(0, 23 * (line - 1) - area.clientHeight / 2 + 24)
+  area.scrollLeft = 0
+  set('position', 'L' + line)
+  if (area.getBoundingClientRect().top < 0 || area.getBoundingClientRect().bottom > innerHeight)
+    area.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+function issues() {
+  const pane = $('issues')
+  pane.replaceChildren()
+  if (!report) return
+  const shown = report.issues.filter(
+    (d) => $('kind').value === 'all' || d.severity === $('kind').value,
+  )
+  if (!shown.length) {
+    const msg = report.issues.length
+      ? '当前筛选没有结果。'
+      : report.reference
+        ? '已提取的属性与板卡参考一致。请继续核对原理图和 DRC。'
+        : '结构检查完成。未对照板卡，无法判断管脚互换或电平标准是否正确。'
+    pane.append(el('p', msg, 'empty good'))
+  }
+  for (const d of shown.slice(0, 500)) {
+    const b = el('button', '', 'issue')
+    const head = el('div', '', 'issue-top')
+    head.append(
+      el('span', d.code, 'flag ' + d.severity),
+      el('b', d.port),
+      el('small', d.line ? 'L' + d.line : '缺少约束'),
+    )
+    b.append(head, el('p', d.message))
+    b.onclick = () => {
+      pane.querySelector('.current')?.classList.remove('current')
+      b.classList.add('current')
+      if (d.line) locate(d.line)
+      else {
+        $('search').value = d.port
+        table()
+        $('rows').closest('section').scrollIntoView({ block: 'nearest' })
+      }
+    }
+    pane.append(b)
+  }
+  if (shown.length > 500)
+    pane.append(el('p', '当前仅显示前 500 条，完整结果可用命令行导出。', 'empty'))
+}
+function table() {
+  const table = $('rows')
+  table.replaceChildren()
+  const q = $('search').value.trim().toLowerCase()
+  if (!report) {
+    set('showing', '')
+    return
+  }
+  const problem = new Set(report.issues.flatMap((d) => [d.port, ...d.related]))
+  const selected = report.rows.filter((r) => {
+    if ($('problems').checked && !problem.has(r.name)) return false
+    return [r.name, r.expected?.label, r.expected?.pin, r.pin, r.io, r.bank].some(
+      (x) => x != null && String(x).toLowerCase().includes(q),
+    )
+  })
+  const frag = document.createDocumentFragment()
+  for (const r of selected) {
+    const tr = el('tr'),
+      p = r.expected
+    const td = (str, bad = false) => el('td', str ?? '—', bad ? 'mismatch' : '')
+    tr.append(
+      el('td', r.name, problem.has(r.name) ? 'issue-name' : ''),
+      td(p?.label),
+      td(r.dir, !!p && r.dir !== p.dir),
+      td(r.pin, !r.pin || (p && p.pin !== r.pin)),
+      td(p?.pin),
+      td(r.bank),
+      td(r.io, !r.io || (p && p.io !== r.io)),
+      td(p?.io),
+      td(
+        r.period_ns == null ? '—' : r.period_ns + ' ns',
+        p && (p.period_ns ?? null) !== r.period_ns,
+      ),
+    )
+    const location = td(null)
+    const line = r.lines.pin || r.lines.io
+    if (line) {
+      const b = el('button', 'L' + line, 'textbtn')
+      b.onclick = () => locate(line)
+      location.replaceChildren(b)
+    }
+    tr.append(location)
+    frag.append(tr)
+  }
+  table.append(frag)
+  set('showing', selected.length + ' / ' + report.rows.length)
+}
+function analyze() {
+  clearTimeout(timer)
+  const counters = $('counter')
+  counters.replaceChildren()
+  showError('')
+  try {
+    report = PinLedger.analyze({
+      net: source,
+      board: $('useBoard').checked ? board : null,
+      xdc: $('code').value,
+      top: $('top').value.trim(),
+    })
+    const s = report.summary
+    set('title', descriptions[report.status])
+    set('part', report.top + '   /   ' + (report.reference?.part || '仅结构检查'))
+    set('coverage', '解析 ' + s.parsed + ' / ' + s.statements + ' 条 · 范围外 ' + s.ignored + ' 条')
+    for (const [n, t] of [
+      [s.bound + '/' + s.ports, '已绑定'],
+      [s.errors, '错误'],
+      [s.warnings, '提醒'],
+      [s.unsupported, '未解析'],
+    ]) {
+      const box = el('div', t, t !== '已绑定' && n > 0 ? 'bad' : '')
+      box.prepend(el('b', n))
+      counters.append(box)
+    }
+    if (!report.reference) showError('仅做结构检查。未核对具体管脚、方向、电平标准及板卡时钟。')
+  } catch (err) {
+    report = null
+    set('title', '请检查输入文件')
+    set('part', 'PINLEDGER')
+    set('coverage', '分析中止')
+    showError(err.message)
+  }
+  $('export').disabled = !report
+  $('draft').disabled = !report?.canDraft
+  $('outside').disabled = !report
+  set('draftHint', report?.canDraft ? '仅从参考表生成' : '参考表需覆盖全部端口及方向')
+  issues()
+  table()
+  numbers()
+}
+function reset(name) {
+  generation++
+  source = demo.net
+  board = demo.board
+  set('netName', 'ports.json')
+  set('boardName', 'hx75.json')
+  set('xdcName', name + '.xdc')
+  $('useBoard').checked = true
+  $('code').value = demo[name]
+  $('top').value = ''
+  $('search').value = ''
+  $('problems').checked = false
+  $('kind').value = 'all'
+  $('code').scrollTop = 0
+  $('code').scrollLeft = 0
+  set('position', 'XDC')
+  dirty = false
+  analyze()
+}
+function defer() {
+  clearTimeout(timer)
+  $('draft').disabled = $('export').disabled = $('outside').disabled = true
+  report = null
+  issues()
+  table()
+  timer = setTimeout(analyze, 125)
+}
+$('code').oninput = () => {
+  dirty = true
+  set('position', '已改动')
+  defer()
+}
+$('top').oninput = defer
+$('code').onscroll = () => {
+  $('gutter').scrollTop = $('code').scrollTop
+}
+$('kind').onchange = issues
+$('search').oninput = table
+$('problems').onchange = table
+$('useBoard').onchange = analyze
+$('save').onclick = () => {
+  download('reviewed.xdc', $('code').value)
+  dirty = false
+}
+$('export').onclick = () => {
+  if (report) download('pins.csv', '\ufeff' + PinLedger.csv(report))
+}
+$('draft').onclick = () => {
+  if (report?.canDraft) {
+    set('draftText', PinLedger.draft(report))
+    $('preview').showModal()
+  }
+}
+$('getDraft').onclick = () => download('reference-only.xdc', $('draftText').textContent)
+$('how').onclick = () => $('help').showModal()
+$('outside').onclick = () => {
+  if (!report) return
+  const area = $('scopeList')
+  area.replaceChildren()
+  area.append(
+    el('p', '范围外语句和不支持的语法均未验证。此页不检查引脚可布线性、Bank 供电或时序收敛。'),
+  )
+  const excluded = [...report.ignored, ...report.issues.filter((d) => d.severity === 'unsupported')]
+  if (!excluded.length) area.append(el('p', '所有语句均在当前解析范围内。'))
+  for (const d of excluded.slice(0, 500)) {
+    const b = el('button', 'L' + d.line + ' · ' + (d.reason || d.message), 'textbtn')
+    b.onclick = () => {
+      $('scope').close()
+      locate(d.line)
+    }
+    const p = el('p')
+    p.append(b)
+    area.append(p)
+  }
+  $('scope').showModal()
+}
+function discard() {
+  return !dirty || confirm('放弃尚未保存的 XDC 编辑？')
+}
+$('demo').onchange = (e) => {
+  const v = e.target.value
+  e.target.value = ''
+  if (v && discard()) reset(v)
+}
+async function load(key, file) {
+  if (!file) return
+  const run = generation
+  try {
+    if (file.size > (key === 'xdc' ? 2000000 : 64000000))
+      throw Error('文件太大。超过 64 MB 的网表请改用端口 CSV。')
+    const raw = await file.text()
+    if (run !== generation) return
+    if (key === 'xdc') {
+      if (!discard()) return
+      $('code').value = raw
+      dirty = false
+      set('position', 'XDC')
+    } else {
+      const data = PinLedger.fromText(raw)
+      if (key === 'board') {
+        PinLedger.parseBoard(data)
+        board = data
+        $('useBoard').checked = true
+      } else {
+        source = data
+        $('top').value = ''
+      }
+    }
+    set(key + 'Name', file.name)
+    $('kind').value = 'all'
+    $('search').value = ''
+    $('problems').checked = false
+    analyze()
+  } catch (err) {
+    showError('未能载入 ' + file.name + '，仍保留上次成功载入的文件。' + err.message)
+  }
+}
+for (const key of ['xdc', 'net', 'board']) {
+  const input = $(key)
+  $(key + 'File').onclick = () => input.click()
+  input.onchange = () => {
+    load(key, input.files[0])
+    input.value = ''
+  }
+}
+$('drop').ondragover = (e) => {
+  e.preventDefault()
+  $('drop').classList.add('over')
+}
+$('drop').ondragleave = () => $('drop').classList.remove('over')
+$('drop').ondrop = (e) => {
+  e.preventDefault()
+  $('drop').classList.remove('over')
+  load('xdc', e.dataTransfer.files[0])
+}
+window.addEventListener('beforeunload', (e) => {
+  if (dirty) {
+    e.preventDefault()
+    e.returnValue = ''
+  }
+})
+reset('broken')
+
+    </script>
+  </body>
+</html>

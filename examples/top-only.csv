@@ -1,0 +1,16 @@
+port,dir
+clk,IN
+key_n[0],IN
+key_n[1],IN
+key_n[2],IN
+key_n[3],IN
+led[0],OUT
+led[1],OUT
+led[2],OUT
+led[3],OUT
+rx,IN
+sw[0],IN
+sw[1],IN
+sw[2],IN
+sw[3],IN
+tx,OUT

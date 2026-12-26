@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+/*@license*/
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>PinLedger · 管脚核对</title>
+    <style>
+      /*@css*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#2058bd" />
+            <path
+              d="M10 9h16v18H10zM6 12h4m-4 6h4m-4 6h4m16-12h4m-4 6h4m-4 6h4"
+              stroke="white"
+              stroke-width="2"
+              fill="none"
+            />
+            <circle cx="15" cy="14" r="2" fill="#fff" />
+          </svg>
+          PinLedger
+        </div>
+        <span class="subtitle">上板前管脚核对</span>
+        <div class="fill"></div>
+        <button id="how">使用说明</button>
+        <select id="demo" aria-label="载入示例">
+          <option value="">载入示例</option>
+          <option value="broken">含错示例</option>
+          <option value="known">参考示例</option>
+        </select>
+        <button id="export" class="primary">导出核对表 ↓</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <div class="eyebrow" id="part"></div>
+          <h1 id="title">检查顶层端口</h1>
+        </div>
+        <div class="counter" id="counter"></div>
+      </section>
+      <div class="inputs">
+        <button id="netFile"><span>01　顶层端口 ↑</span><b id="netName"></b></button>
+        <label class="topfield"
+          >顶层名称<input id="top" placeholder="自动识别" spellcheck="false"
+        /></label>
+        <button id="boardFile"><span>02　板卡参考 ↑</span><b id="boardName"></b></button>
+        <label class="check"><input type="checkbox" id="useBoard" checked />对照板卡</label>
+        <button id="xdcFile"><span>03　约束文件 ↑</span><b id="xdcName"></b></button>
+        <input type="file" id="net" accept=".json,.csv" hidden />
+        <input type="file" id="board" accept=".json,.csv" hidden /><input
+          id="xdc"
+          type="file"
+          accept=".xdc,.txt"
+          hidden
+        />
+      </div>
+      <div id="banner" role="alert" hidden></div>
+      <div class="panes">
+        <section class="card">
+          <div class="heading">
+            <h2>约束编辑</h2>
+            <span id="position">XDC</span>
+            <div class="fill"></div>
+            <button id="save">保存当前文本 ↓</button>
+          </div>
+          <div class="editor" id="drop">
+            <div id="gutter" aria-hidden="true"></div>
+            <textarea
+              id="code"
+              aria-label="编辑 XDC 文件"
+              autocapitalize="off"
+              autocomplete="off"
+              spellcheck="false"
+              wrap="off"
+            ></textarea>
+          </div>
+          <div class="foot">
+            <span id="coverage"></span><button id="outside" class="textbtn">查看范围</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="heading">
+            <h2>检查结果</h2>
+            <div class="fill"></div>
+            <select id="kind" aria-label="筛选检查结果">
+              <option value="all">全部问题</option>
+              <option value="error">错误</option>
+              <option value="warning">提醒</option>
+              <option value="unsupported">未解析</option>
+            </select>
+          </div>
+          <div id="issues"></div>
+          <div class="foot">
+            <span id="draftHint">请独立确认原理图</span
+            ><button id="draft" class="textbtn">预览参考约束 →</button>
+          </div>
+        </section>
+      </div>
+      <section class="card ledger">
+        <div class="heading">
+          <h2>逐位对照</h2>
+          <span id="showing"></span>
+          <div class="fill"></div>
+          <label class="check"><input type="checkbox" id="problems" />只看问题</label
+          ><input
+            type="search"
+            id="search"
+            placeholder="端口、标签、管脚、Bank"
+            aria-label="搜索端口或管脚"
+          />
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>端口</th>
+                <th>功能</th>
+                <th>方向</th>
+                <th>管脚</th>
+                <th>参考管脚</th>
+                <th>Bank</th>
+                <th>电平标准</th>
+                <th>参考标准</th>
+                <th>时钟周期</th>
+                <th>定位</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>
+        本地静态检查 · 不执行 Tcl，不连接硬件。参考表只描述选定的端口，不能替代原理图和 Vivado DRC。
+      </footer>
+    </main>
+    <dialog id="help">
+      <form method="dialog"><button>关闭</button></form>
+      <h2>开始一轮核对</h2>
+      <ol>
+        <li>
+          载入 Yosys 的 write_json 输出，或用源码包内 <code>tools/export.tcl</code> 从 Vivado
+          导出端口 CSV。多模块时填入顶层名。
+        </li>
+        <li>
+          载入自己复核过的 pinledger/1 板卡 JSON，或另一份已实现设计的完整管脚
+          CSV。取消「对照板卡」只做结构检查，此时不能发现没有冲突的管脚互换。
+        </li>
+        <li>
+          粘贴或拖入
+          XDC，点问题跳转行号。改动仅在本页保留，关页前请保存。参考片段只生成管脚、电平标准及主时钟，需人工合并。
+        </li>
+      </ol>
+      <pre>
+source tools/export.tcl
+pinledger_export my-ports.csv
+pinledger_export known-board.csv full</pre
+      >
+      <p>
+        支持常用 set_property、-dict、create_clock 及字面量
+        get_ports。未支持语句会单独列出。静态匹配通过不代表板卡连接或电气设置一定正确。
+      </p>
+    </dialog>
+    <dialog id="preview">
+      <form method="dialog"><button>关闭</button></form>
+      <h2>参考约束片段</h2>
+      <p>
+        仅从已载入的板卡参考表重建，未包含项目设置、内部时钟和时序例外。必须独立确认参考表、顶层和板型，再手动合并。
+      </p>
+      <pre id="draftText"></pre>
+      <button id="getDraft" class="primary">下载参考片段 ↓</button>
+    </dialog>
+    <dialog id="scope">
+      <form method="dialog"><button>关闭</button></form>
+      <h2>本次检查范围</h2>
+      <div id="scopeList"></div>
+    </dialog>
+    <script type="application/json" id="fixtures">
+      /*@data*/
+    </script>
+    <script>
+      /*@engine*/
+    </script>
+    <script>
+      /*@js*/
+    </script>
+  </body>
+</html>

@@ -1,0 +1,245 @@
+{
+  "creator": "Yosys 0.66+115 (git sha1 5d7486115, Release, Clang /usr/bin/clang++ 18.1.8)",
+  "modules": {
+    "pin_demo": {
+      "attributes": {
+        "top": "00000000000000000000000000000001",
+        "src": "examples/demo.v:4.1-15.10"
+      },
+      "ports": {
+        "clk": {
+          "direction": "input",
+          "bits": [ 2 ]
+        },
+        "rx": {
+          "direction": "input",
+          "bits": [ 3 ]
+        },
+        "sw": {
+          "direction": "input",
+          "bits": [ 4, 5, 6, 7 ]
+        },
+        "key_n": {
+          "direction": "input",
+          "bits": [ 8, 9, 10, 11 ]
+        },
+        "tx": {
+          "direction": "output",
+          "bits": [ 12 ]
+        },
+        "led": {
+          "direction": "output",
+          "bits": [ 13, 14, 15, 16 ]
+        }
+      },
+      "cells": {
+        "$not$examples/demo.v:12$2": {
+          "hide_name": 1,
+          "type": "$not",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000000100",
+            "Y_WIDTH": "00000000000000000000000000000100"
+          },
+          "attributes": {
+            "src": "examples/demo.v:12.26-12.38"
+          },
+          "port_directions": {
+            "A": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 17, 18, 19, 20 ],
+            "Y": [ 21, 22, 23, 24 ]
+          }
+        },
+        "$procdff$10": {
+          "hide_name": 1,
+          "type": "$dff",
+          "parameters": {
+            "CLK_POLARITY": "1",
+            "WIDTH": "00000000000000000000000000000100"
+          },
+          "attributes": {
+            "src": "examples/demo.v:9.3-14.6"
+          },
+          "port_directions": {
+            "CLK": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ],
+            "D": [ 25, 26, 27, 28 ],
+            "Q": [ 13, 14, 15, 16 ]
+          }
+        },
+        "$procdff$11": {
+          "hide_name": 1,
+          "type": "$dff",
+          "parameters": {
+            "CLK_POLARITY": "1",
+            "WIDTH": "00000000000000000000000000001001"
+          },
+          "attributes": {
+            "src": "examples/demo.v:9.3-14.6"
+          },
+          "port_directions": {
+            "CLK": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ],
+            "D": [ 29, 30, 31, 32, 33, 34, 35, 36, 37 ],
+            "Q": [ 17, 18, 19, 20, 38, 39, 40, 41, 42 ]
+          }
+        },
+        "$procdff$8": {
+          "hide_name": 1,
+          "type": "$dff",
+          "parameters": {
+            "CLK_POLARITY": "1",
+            "WIDTH": "00000000000000000000000000001001"
+          },
+          "attributes": {
+            "src": "examples/demo.v:9.3-14.6"
+          },
+          "port_directions": {
+            "CLK": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ],
+            "D": [ 8, 9, 10, 11, 4, 5, 6, 7, 3 ],
+            "Q": [ 29, 30, 31, 32, 33, 34, 35, 36, 37 ]
+          }
+        },
+        "$procdff$9": {
+          "hide_name": 1,
+          "type": "$dff",
+          "parameters": {
+            "CLK_POLARITY": "1",
+            "WIDTH": "00000000000000000000000000000001"
+          },
+          "attributes": {
+            "src": "examples/demo.v:9.3-14.6"
+          },
+          "port_directions": {
+            "CLK": "input",
+            "D": "input",
+            "Q": "output"
+          },
+          "connections": {
+            "CLK": [ 2 ],
+            "D": [ 42 ],
+            "Q": [ 12 ]
+          }
+        },
+        "$xor$examples/demo.v:12$3": {
+          "hide_name": 1,
+          "type": "$xor",
+          "parameters": {
+            "A_SIGNED": "00000000000000000000000000000000",
+            "A_WIDTH": "00000000000000000000000000000100",
+            "B_SIGNED": "00000000000000000000000000000000",
+            "B_WIDTH": "00000000000000000000000000000100",
+            "Y_WIDTH": "00000000000000000000000000000100"
+          },
+          "attributes": {
+            "src": "examples/demo.v:12.12-12.38"
+          },
+          "port_directions": {
+            "A": "input",
+            "B": "input",
+            "Y": "output"
+          },
+          "connections": {
+            "A": [ 38, 39, 40, 41 ],
+            "B": [ 21, 22, 23, 24 ],
+            "Y": [ 25, 26, 27, 28 ]
+          }
+        }
+      },
+      "netnames": {
+        "$0\\led[3:0]": {
+          "hide_name": 1,
+          "bits": [ 25, 26, 27, 28 ],
+          "attributes": {
+            "src": "examples/demo.v:9.3-14.6"
+          }
+        },
+        "$not$examples/demo.v:12$2_Y": {
+          "hide_name": 1,
+          "bits": [ 21, 22, 23, 24 ],
+          "attributes": {
+            "src": "examples/demo.v:12.26-12.38"
+          }
+        },
+        "clk": {
+          "hide_name": 0,
+          "bits": [ 2 ],
+          "attributes": {
+            "src": "examples/demo.v:4.28-4.31"
+          }
+        },
+        "first": {
+          "hide_name": 0,
+          "bits": [ 29, 30, 31, 32, 33, 34, 35, 36, 37 ],
+          "attributes": {
+            "ASYNC_REG": "TRUE",
+            "init": "000000000",
+            "src": "examples/demo.v:8.36-8.41"
+          }
+        },
+        "key_n": {
+          "hide_name": 0,
+          "bits": [ 8, 9, 10, 11 ],
+          "attributes": {
+            "src": "examples/demo.v:5.38-5.43"
+          }
+        },
+        "led": {
+          "hide_name": 0,
+          "bits": [ 13, 14, 15, 16 ],
+          "attributes": {
+            "init": "0000",
+            "src": "examples/demo.v:7.34-7.37"
+          }
+        },
+        "rx": {
+          "hide_name": 0,
+          "bits": [ 3 ],
+          "attributes": {
+            "src": "examples/demo.v:4.33-4.35"
+          }
+        },
+        "second": {
+          "hide_name": 0,
+          "bits": [ 17, 18, 19, 20, 38, 39, 40, 41, 42 ],
+          "attributes": {
+            "ASYNC_REG": "TRUE",
+            "init": "000000000",
+            "src": "examples/demo.v:8.45-8.51"
+          }
+        },
+        "sw": {
+          "hide_name": 0,
+          "bits": [ 4, 5, 6, 7 ],
+          "attributes": {
+            "src": "examples/demo.v:5.34-5.36"
+          }
+        },
+        "tx": {
+          "hide_name": 0,
+          "bits": [ 12 ],
+          "attributes": {
+            "init": "1",
+            "src": "examples/demo.v:6.28-6.30"
+          }
+        }
+      }
+    }
+  }
+}

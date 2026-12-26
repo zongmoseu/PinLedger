@@ -1,0 +1,7 @@
+# Run from the repository root.
+read_verilog examples/demo.v
+hierarchy -check -top pin_demo
+proc
+opt_clean
+check -assert
+write_json examples/ports.json

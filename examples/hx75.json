@@ -1,0 +1,128 @@
+{
+  "format": "pinledger/1",
+  "name": "HX7A75T · 15-port reference",
+  "part": "xc7a75tfgg484-2",
+  "ports": [
+    {
+      "name": "clk",
+      "dir": "input",
+      "pin": "Y18",
+      "io": "LVCMOS33",
+      "label": "50 MHz",
+      "period_ns": 20,
+      "bank": 14
+    },
+    {
+      "name": "rx",
+      "dir": "input",
+      "pin": "W20",
+      "io": "LVCMOS33",
+      "label": "UART RX",
+      "bank": 14
+    },
+    {
+      "name": "tx",
+      "dir": "output",
+      "pin": "W19",
+      "io": "LVCMOS33",
+      "label": "UART TX",
+      "bank": 14
+    },
+    {
+      "name": "sw[0]",
+      "dir": "input",
+      "pin": "N14",
+      "io": "LVCMOS33",
+      "label": "SW1",
+      "bank": 14
+    },
+    {
+      "name": "sw[1]",
+      "dir": "input",
+      "pin": "P16",
+      "io": "LVCMOS33",
+      "label": "SW2",
+      "bank": 14
+    },
+    {
+      "name": "sw[2]",
+      "dir": "input",
+      "pin": "R17",
+      "io": "LVCMOS33",
+      "label": "SW3",
+      "bank": 14
+    },
+    {
+      "name": "sw[3]",
+      "dir": "input",
+      "pin": "N15",
+      "io": "LVCMOS33",
+      "label": "SW4",
+      "bank": 14
+    },
+    {
+      "name": "key_n[0]",
+      "dir": "input",
+      "pin": "E3",
+      "io": "LVCMOS15",
+      "label": "KEY1",
+      "bank": 35
+    },
+    {
+      "name": "key_n[1]",
+      "dir": "input",
+      "pin": "G4",
+      "io": "LVCMOS15",
+      "label": "KEY2",
+      "bank": 35
+    },
+    {
+      "name": "key_n[2]",
+      "dir": "input",
+      "pin": "P19",
+      "io": "LVCMOS33",
+      "label": "KEY3",
+      "bank": 14
+    },
+    {
+      "name": "key_n[3]",
+      "dir": "input",
+      "pin": "R19",
+      "io": "LVCMOS33",
+      "label": "KEY4",
+      "bank": 14
+    },
+    {
+      "name": "led[0]",
+      "dir": "output",
+      "pin": "AA6",
+      "io": "LVCMOS33",
+      "label": "LED1",
+      "bank": 34
+    },
+    {
+      "name": "led[1]",
+      "dir": "output",
+      "pin": "V7",
+      "io": "LVCMOS33",
+      "label": "LED2",
+      "bank": 34
+    },
+    {
+      "name": "led[2]",
+      "dir": "output",
+      "pin": "W7",
+      "io": "LVCMOS33",
+      "label": "LED3",
+      "bank": 34
+    },
+    {
+      "name": "led[3]",
+      "dir": "output",
+      "pin": "AB7",
+      "io": "LVCMOS33",
+      "label": "LED4",
+      "bank": 34
+    }
+  ]
+}
